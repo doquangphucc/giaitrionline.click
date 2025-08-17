@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9710467056035510"
+     crossorigin="anonymous"></script>
+<meta charset="utf-8"/>
+<title>Quản lý kho Xbox - Dashboard</title>
+<style>
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f3f6fa; }
+  .sidebar { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: #212529; color: #fff; box-shadow: 2px 0 14px rgba(0,0,0,0.05); z-index: 100; border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+  .sidebar h3 { padding: 1.4em 0 1em 1.2em; margin: 0; letter-spacing: 2px; font-weight: bold; background: #007bff; color: #fff; border-top-left-radius: 16px; }
+  .sidebar ul { list-style: none; margin: 0; padding: 0; }
+  .sidebar ul li { padding: 1em 1.5em; cursor: pointer; transition: background 0.2s; border-radius: 5px; margin: 0 0.3em; }
+  .sidebar ul li:hover, .sidebar ul li.active { background: #343a40; }
+  .main-content { margin-left: 220px; padding: 2.2em 2em; }
+  .greeting { font-size: 1.35em; color: #007bff; font-weight: 600; }
+
+  .stats-row { display: flex; gap: 1.1em; margin: 1.6em 0; flex-wrap: wrap; }
+  .stat-card { background: #fff; box-shadow: 0 1px 10px rgba(0,0,0,0.04); border-radius: 14px; padding: 1.1em 1.6em; min-width: 180px; flex: 1; text-align: center; }
+  .stat-card .number { font-size: 2em; font-weight: bold; color: #212529; }
+  .stat-card .label { color: #555; margin-top: 0.4em; }
+
+  .quick-action { margin: 1.2em 0 0.8em; display: flex; gap: 1em; }
+  .quick-action button { background: #007bff; color: #fff; border: none; border-radius: 9px; padding: 0.9em 1.6em; font-size: 1.02em; cursor: pointer; font-weight: 600; }
+  .quick-action button:hover { background: #0056b3; }
+
+  .section-title { font-weight: 700; font-size: 1.12em; margin: 1.6em 0 .8em; color: #333; }
+
+  .history-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 12px; box-shadow: 0 1px 10px rgba(0,0,0,0.04); overflow: hidden; }
+  .history-table th, .history-table td { padding: .9em .6em; border-bottom: 1px solid #eee; text-align: center; vertical-align: middle; }
+  .history-table th { background: #f7f7fc; color: #007bff; white-space: nowrap; }
+  .history-table tr:last-child td { border-bottom: none; }
+
+  /* widths */
+  .col-time{width:170px}.col-type{width:90px}.col-user{width:160px}.col-approve{width:210px}.col-approvedat{width:170px}
+  /* product table column widths */
+  .col-code{width:170px}.col-name{min-width:180px}.col-type2{width:110px}.col-color{width:110px}.col-desc{min-width:260px}.col-unit{width:90px}.col-created{width:130px}.col-stock{width:110px}
+
+  .badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff}
+  .badge.pending{background:#fff7ed;border-color:#fed7aa}
+  .badge.approved{background:#ecfdf5;border-color:#a7f3d0}
+  .btn-approve{padding:6px 10px;border-radius:8px;border:1px solid #d1fae5;background:#ecfdf5;cursor:pointer}
+  .btn-approve:hover{filter:brightness(0.97)}
+
+  /* Modal */
+  .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.13); z-index: 300; display: none; align-items: center; justify-content: center; }
+  .modal-content { background: #fff; border-radius: 16px; box-shadow: 0 4px 32px rgba(0,0,0,0.14); max-width: 380px; width: 95vw; padding: 1.8em 1.4em 1.4em; position: relative; }
+  .modal-title { margin: 0 0 1.1em; font-size: 1.24em; text-align: center; }
+  .modal-close { position: absolute; right: 14px; top: 10px; cursor: pointer; font-size: 1.4em; color: #888; }
+  .form-group { margin-bottom: 1em; }
+  .form-group label { display: block; margin-bottom: .4em; color: #333; }
+  .form-group input { width: 100%; padding: .7em .8em; border: 1px solid #d4dbe5; border-radius: 8px; background: #f8fafc; outline: none; }
+  .form-group input:focus { border-color: #007bff; background: #fff; }
+  .submit-btn { width: 100%; margin-top: .6em; background: #007bff; color: #fff; border: none; border-radius: 9px; padding: .9em 0; font-size: 1.02em; font-weight: 600; cursor: pointer; }
+  .modal-msg { margin-top: .6em; min-height: 1.2em; text-align: center; color: #0a7; }
+  .suggest-list { margin-top: .3em; font-size: .95em; color: #333; }
+  .suggest-list span { background: #e3f0fa; border-radius: 7px; padding: 2px 10px; margin: 2px 6px 0 0; cursor: pointer; display: inline-block; }
+
+  @media (max-width: 800px) { .main-content { margin-left: 0; } .sidebar { display: none; } }
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <h3>XBOX KHO</h3>
+  <ul>
+    <li class="active" id="homeTab" onclick="showTab('home')">Trang chủ</li>
+    <li id="inHistoryTab" onclick="showTab('inHistory')">Lịch sử nhập kho</li>
+    <li id="outHistoryTab" onclick="showTab('outHistory')">Lịch sử xuất kho</li>
+    <li id="productTab" onclick="showTab('product')">Quản lý hàng hóa</li>
+    <li id="logoutBtn">Đăng xuất</li>
+  </ul>
+</div>
+
+<div class="main-content">
+  <!-- HOME -->
+  <div id="homeWrap">
+    <div class="greeting">Xin chào, <span id="userName">Tên nhân viên</span>!</div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="number" id="inCount">0</div><div class="label">Lượt nhập hôm nay</div></div>
+      <div class="stat-card"><div class="number" id="outCount">0</div><div class="label">Lượt xuất hôm nay</div></div>
+      <div class="stat-card"><div class="number" id="totalProducts">0</div><div class="label">Loại mã hàng</div></div>
+    </div>
+
+    <!-- Giữ lại 2 nút Xuất/Nhập -->
+    <div class="quick-action">
+      <button onclick="openAction('xuat')">Xuất hàng</button>
+      <button onclick="openAction('nhap')">Nhập hàng</button>
+    </div>
+
+    <div class="section-title">Lịch sử nhập/xuất hôm nay</div>
+    <table class="history-table" id="historyTable">
+      <thead>
+        <tr>
+          <th class="col-time">Thời gian</th>
+          <th class="col-type">Loại</th>
+          <th class="col-user">Nhân viên</th>
+          <th class="col-approve">Người duyệt / Trạng thái</th>
+          <th class="col-approvedat">Duyệt lúc</th>
+        </tr>
+      </thead>
+      <tbody id="historyList">
+        <tr><td colspan="5" style="text-align:center;color:#aaa">Đang tải dữ liệu...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- IN HISTORY -->
+  <div id="inHistoryManager" style="display:none">
+    <div class="section-title">
+      Lịch sử nhập kho
+      <select id="inSortSelect" onchange="loadInHistory()" style="float:right; padding:3px 12px; border-radius:5px; font-size:.98em;">
+        <option value="desc">Mới nhất</option>
+        <option value="asc">Cũ nhất</option>
+      </select>
+    </div>
+    <table class="history-table" id="inHistoryTable">
+      <thead>
+        <tr>
+          <th class="col-time">Thời gian</th>
+          <th class="col-user">Nhân viên</th>
+          <th class="col-approve">Người duyệt / Trạng thái</th>
+          <th class="col-approvedat">Duyệt lúc</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- OUT HISTORY -->
+  <div id="outHistoryManager" style="display:none">
+    <div class="section-title">
+      Lịch sử xuất kho
+      <select id="outSortSelect" onchange="loadOutHistory()" style="float:right; padding:3px 12px; border-radius:5px; font-size:.98em;">
+        <option value="desc">Mới nhất</option>
+        <option value="asc">Cũ nhất</option>
+      </select>
+    </div>
+    <table class="history-table" id="outHistoryTable">
+      <thead>
+        <tr>
+          <th class="col-time">Thời gian</th>
+          <th class="col-user">Nhân viên</th>
+          <th class="col-approve">Người duyệt / Trạng thái</th>
+          <th class="col-approvedat">Duyệt lúc</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- PRODUCTS PAGE (CHỈ XEM TỒN KHO) -->
+  <div id="productManager" style="display:none">
+    <div class="section-title">Quản lý hàng hóa</div>
+    <table class="history-table" id="productTable">
+      <thead>
+        <tr>
+          <th class="col-code">Mã hàng hóa</th>
+          <th class="col-name">Tên</th>
+          <th class="col-type2">Phân loại</th>
+          <th class="col-color">Màu sắc</th>
+          <th class="col-desc">Mô tả</th>
+          <th class="col-unit">Đơn vị</th>
+          <th class="col-created">Ngày tạo</th>
+          <th class="col-stock">Tồn kho</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal nhập/xuất -->
+<div class="modal-overlay" id="modalAction">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal()">×</span>
+    <h3 class="modal-title" id="modalTitle">Nhập hàng</h3>
+    <form autocomplete="off" id="actionForm">
+      <div class="form-group">
+        <label for="itemCode">Mã hàng hóa</label>
+        <input id="itemCode" type="text" placeholder="Nhập mã hàng..." required oninput="suggestCode(this.value)"/>
+        <div class="suggest-list" id="codeSuggest"></div>
+      </div>
+      <div class="form-group">
+        <label for="qty">Số lượng</label>
+        <input id="qty" type="number" min="1" placeholder="Nhập số lượng..." required/>
+      </div>
+      <button class="submit-btn" type="submit">Xác nhận</button>
+    </form>
+    <div class="modal-msg" id="modalMsg"></div>
+  </div>
+</div>
+
+<script>
+/* ===== Helpers ===== */
+async function getJSON(url, opts = {}) {
+  const res = await fetch(url, Object.assign({ credentials:'include' }, opts));
+  const text = await res.text();
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('application/json')) { try { return JSON.parse(text); } catch {} }
+  console.error('NON-JSON from', url, text);
+  return null;
+}
+function isManager(){
+  const role = (localStorage.getItem('role') || '').toLowerCase();
+  return ['quản lý','quan ly','manager','admin'].includes(role);
+}
+function esc(s){return (s??'').replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));}
+
+/* ===== Header: user & logout ===== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const name = localStorage.getItem('name') || localStorage.getItem('username') || 'Chưa đăng nhập';
+  document.getElementById('userName').textContent = name;
+  document.getElementById('logoutBtn').onclick = ()=>{
+    try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+    location.href = 'index.html';
+  };
+});
+
+/* ===== Status cell ===== */
+function approveCellHTML(row){
+  const status = row.status || 'approved';
+  const approvedBy = row.approver_username || row.approved_by || '';
+  if (status === 'approved'){
+    return `<span class="badge approved">Đã duyệt</span><br/><small>${esc(approvedBy+'')}</small>`;
+  }
+  if (isManager()){
+    return `<button class="btn-approve" data-approve="${row.id}">✓ Duyệt</button>
+            <div><span class="badge pending">Đợi duyệt</span></div>`;
+  }
+  return `<span class="badge pending">Đợi duyệt</span>`;
+}
+
+/* ===== Approve click ===== */
+document.addEventListener('click', async (e)=>{
+  const btn = e.target.closest('[data-approve]');
+  if (!btn) return;
+  const id = btn.getAttribute('data-approve');
+  const approver = localStorage.getItem('username') || '';
+  const role     = localStorage.getItem('role') || '';
+  btn.disabled = true; btn.textContent = 'Đang duyệt...';
+  try{
+    const res = await fetch('api/approve_transaction.php', {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body: `id=${encodeURIComponent(id)}&approver=${encodeURIComponent(approver)}&role=${encodeURIComponent(role)}`,
+      credentials:'include'
+    });
+    const d = await res.json();
+    if (d.success){ updateTodayHistory(); loadInHistory(); loadOutHistory(); }
+    else { alert(d.message || 'Server error'); btn.disabled=false; btn.textContent='✓ Duyệt'; }
+  }catch{ alert('Lỗi mạng'); btn.disabled=false; btn.textContent='✓ Duyệt'; }
+});
+
+/* ===== Stats ===== */
+async function updateStats() {
+  const data = await getJSON('api/dashboard_stats.php');
+  document.getElementById("inCount").innerText = (data && data.inCount) ?? 0;
+  document.getElementById("outCount").innerText = (data && data.outCount) ?? 0;
+  document.getElementById("totalProducts").innerText = (data && data.totalProducts) ?? 0;
+}
+
+/* ===== Home: today history ===== */
+async function updateTodayHistory() {
+  const list = await getJSON('api/today_transactions.php');
+  const tbody = document.getElementById('historyList');
+  if (!Array.isArray(list) || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#aaa">Không có dữ liệu hôm nay</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(item => `
+    <tr>
+      <td>${(item.created_at||'').slice(0,16).replace('T',' ')}</td>
+      <td>${item.type === 'in' ? 'Nhập' : 'Xuất'}</td>
+      <td>${esc(item.user_username || item.user_id || '')}</td>
+      <td>${approveCellHTML(item)}</td>
+      <td>${(item.approved_at || '').slice(0,16).replace('T',' ')}</td>
+    </tr>`).join('');
+}
+
+/* ===== Products page: chỉ xem tồn kho (API products.php) ===== */
+async function loadProductTable() {
+  const data = await getJSON('api/products.php');
+  const tbody = document.querySelector('#productTable tbody');
+  tbody.innerHTML = "";
+  (Array.isArray(data)?data:[]).forEach(item=>{
+    tbody.innerHTML += `
+      <tr>
+        <td>${esc(item.code)}</td>
+        <td>${esc(item.name)}</td>
+        <td>${esc(item.type)}</td>
+        <td>${esc(item.color)}</td>
+        <td>${esc(item.description)}</td>
+        <td>${esc(item.unit)}</td>
+        <td>${(item.created_at||'').slice(0,10)}</td>
+        <td style="text-align:right">${Number(item.stock ?? 0)}</td>
+      </tr>`;
+  });
+}
+
+/* ===== In/Out history pages ===== */
+async function loadInHistory() {
+  const order = document.getElementById('inSortSelect').value;
+  const list = await getJSON('api/in_history.php?order=' + order);
+  const tbody = document.querySelector('#inHistoryTable tbody');
+  if (!Array.isArray(list) || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#aaa">Không có dữ liệu</td></tr>`; return;
+  }
+  tbody.innerHTML = list.map(item => `
+    <tr>
+      <td>${(item.created_at||'').slice(0,16).replace('T',' ')}</td>
+      <td>${esc(item.user_id ?? '')}</td>
+      <td>${approveCellHTML(item)}</td>
+      <td>${(item.approved_at || '').slice(0,16).replace('T',' ')}</td>
+    </tr>`).join('');
+}
+async function loadOutHistory() {
+  const order = document.getElementById('outSortSelect').value;
+  const list = await getJSON('api/out_history.php?order=' + order);
+  const tbody = document.querySelector('#outHistoryTable tbody');
+  if (!Array.isArray(list) || !list.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#aaa">Không có dữ liệu</td></tr>`; return;
+  }
+  tbody.innerHTML = list.map(item => `
+    <tr>
+      <td>${(item.created_at||'').slice(0,16).replace('T',' ')}</td>
+      <td>${esc(item.user_id ?? '')}</td>
+      <td>${approveCellHTML(item)}</td>
+      <td>${(item.approved_at || '').slice(0,16).replace('T',' ')}</td>
+    </tr>`).join('');
+}
+
+/* ===== Tabs ===== */
+function showTab(tab) {
+  // toggle active state
+  document.querySelectorAll('.sidebar ul li').forEach(li=>li.classList.remove('active'));
+  document.getElementById(tab+'Tab').classList.add('active');
+
+  // show the right section, hide others
+  document.getElementById('homeWrap').style.display        = (tab==='home') ? '' : 'none';
+  document.getElementById('inHistoryManager').style.display  = (tab==='inHistory') ? '' : 'none';
+  document.getElementById('outHistoryManager').style.display = (tab==='outHistory') ? '' : 'none';
+  document.getElementById('productManager').style.display    = (tab==='product') ? '' : 'none';
+
+  if (tab==='home'){ updateStats(); updateTodayHistory(); }
+  if (tab==='inHistory'){ loadInHistory(); }
+  if (tab==='outHistory'){ loadOutHistory(); }
+  if (tab==='product'){ loadProductTable(); }
+}
+
+/* ===== Modal nhập/xuất ===== */
+const SUGGEST_CODES = ["XBX.VO.NT.TR.01","XBX.VO.NT.DN.02","XBX.VO.ND.TR.03","XBX.VO.ND.DN.04","XBX.VO.NV.TR.05","XBX.VO.NV.XA.06","XBX.LK.PCB.07","XBX.LK.DCMN.08","XBX.LK.DCL.09","XBX.LK.PIN.10"];
+
+function openAction(type){
+  document.getElementById('modalAction').style.display = 'flex';
+  document.getElementById('modalTitle').textContent = (type==='xuat'?'Xuất hàng':'Nhập hàng');
+  document.getElementById('modalMsg').textContent = '';
+  const form = document.getElementById('actionForm');
+  form.onsubmit = async (e)=>{
+    e.preventDefault();
+    const code = document.getElementById('itemCode').value.trim();
+    const qty  = parseInt(document.getElementById('qty').value,10);
+    if(!code || !qty || qty<1) return;
+    const fd = new FormData();
+    fd.append('code', code);
+    fd.append('qty', qty);
+    fd.append('type', type);
+    fd.append('user', localStorage.getItem('username') || '');
+    document.getElementById('modalMsg').style.color = '#007bff';
+    document.getElementById('modalMsg').textContent = 'Đang xử lý...';
+    const d = await getJSON('api/update_stock.php', { method:'POST', body: fd });
+    if (d && d.success){
+      document.getElementById('modalMsg').style.color = '#0a7';
+      document.getElementById('modalMsg').textContent = d.message || 'Thành công';
+      setTimeout(()=>{ closeModal(); updateStats(); updateTodayHistory(); }, 700);
+    } else {
+      document.getElementById('modalMsg').style.color = '#c00';
+      document.getElementById('modalMsg').textContent = (d && d.message) || 'Có lỗi xảy ra';
+    }
+  };
+}
+
+function closeModal(){
+  document.getElementById('modalAction').style.display = 'none';
+  document.getElementById('actionForm').reset();
+  document.getElementById('codeSuggest').innerHTML = '';
+  document.getElementById('modalMsg').textContent = '';
+}
+
+function suggestCode(val){
+  const wrap = document.getElementById('codeSuggest');
+  if (!val){ wrap.innerHTML=''; return; }
+  const key = val.toLowerCase();
+  const hit = SUGGEST_CODES.filter(c=>c.toLowerCase().startsWith(key)).slice(0,5);
+  wrap.innerHTML = hit.map(c=>`<span onclick="document.getElementById('itemCode').value='${c}'; this.parentNode.innerHTML=''">${c}</span>`).join('');
+}
+
+/* ===== Boot ===== */
+document.addEventListener('DOMContentLoaded',()=>showTab('home'));
+</script>
+</body>
+</html>

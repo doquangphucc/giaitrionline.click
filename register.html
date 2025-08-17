@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9710467056035510"
+     crossorigin="anonymous"></script>
+    <meta charset="UTF-8">
+    <title>Đăng ký tài khoản kho hàng</title>
+    <style>
+        body {
+            background: linear-gradient(120deg, #20c997, #8fd19e 90%);
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .container {
+            background: #fff;
+            padding: 2.5rem 2.5rem 2rem 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.13);
+            min-width: 340px;
+            max-width: 350px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #20c997;
+            text-align: center;
+            font-weight: 600;
+        }
+        label {
+            display: block;
+            margin-bottom: 4px;
+            color: #444;
+            font-size: 1rem;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.8em;
+            margin-bottom: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #f8fafc;
+            transition: border 0.2s;
+            font-size: 1rem;
+        }
+        input:focus {
+            border: 1.5px solid #20c997;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 0.85em;
+            background: #20c997;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.08rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #14916b;
+        }
+        .switch {
+            text-align: center;
+            margin-top: 1.4rem;
+            color: #666;
+        }
+        .switch a {
+            color: #20c997;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .switch a:hover {
+            color: #14916b;
+        }
+        #registerMsg {
+            text-align: center;
+            margin-top: 14px;
+            color: #c0392b;
+            font-size: 1rem;
+            min-height: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Đăng ký</h2>
+        <form id="registerForm" autocomplete="off">
+            <label for="username">Tài khoản</label>
+            <input type="text" id="username" name="username" required autocomplete="username">
+            <label for="password">Mật khẩu</label>
+            <input type="password" id="password" name="password" required autocomplete="new-password">
+            <label for="fullname">Họ và tên</label>
+            <input type="text" id="fullname" name="fullname" required>
+            <button type="submit">Đăng ký</button>
+        </form>
+        <div class="switch">
+            Đã có tài khoản? <a href="index.html">Đăng nhập</a>
+        </div>
+        <div id="registerMsg"></div>
+    </div>
+    <script>
+        document.getElementById('registerForm').onsubmit = async function(e){
+            e.preventDefault();
+            let formData = new FormData(this);
+            let res = await fetch('api/register.php', {
+                method: 'POST',
+                body: formData
+            });
+            let data = await res.json();
+            document.getElementById('registerMsg').innerText = data.message;
+            if(data.success) {
+                document.getElementById('registerMsg').style.color = "#27ae60";
+                setTimeout(()=>window.location.href="index.html", 1000);
+            } else {
+                document.getElementById('registerMsg').style.color = "#c0392b";
+            }
+        }
+    </script>
+</body>
+</html>
